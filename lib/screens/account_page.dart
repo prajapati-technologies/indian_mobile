@@ -1,17 +1,11 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
 import '../services/app_review_service.dart';
 import '../theme/app_theme.dart';
-import 'daily_reward_page.dart';
 import 'edit_profile_page.dart';
-import 'leaderboard_page.dart';
 import 'login_page.dart';
 import 'register_page.dart';
-import 'spin_wheel_page.dart';
-import 'earnings_page.dart';
 import 'support_page.dart';
 
 class AccountPage extends StatefulWidget {
@@ -106,7 +100,7 @@ class _AccountPageState extends State<AccountPage> {
           ],
         ),
         content: const Text(
-          'This will permanently delete your account and all associated data including coins, rewards, and saved progress.\n\nThis action cannot be undone.',
+          'This will permanently delete your account and all associated data.\n\nThis action cannot be undone.',
           style: TextStyle(fontSize: 14, height: 1.6),
         ),
         actions: [
@@ -140,86 +134,6 @@ class _AccountPageState extends State<AccountPage> {
           SnackBar(content: Text('Failed to delete account: ${e.toString()}')),
         );
       }
-    }
-  }
-
-  // ignore: unused_element
-  Future<void> _claim() async {
-    final t = widget.token;
-    if (t == null) {
-      return;
-    }
-    try {
-      await widget.api.postJson('/rewards/daily', {}, token: t);
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Daily reward claimed')),
-      );
-      await _loadMe();
-    } on ApiException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_parseMsg(e.body))),
-      );
-    }
-  }
-
-  // ignore: unused_element
-  Future<void> _spin() async {
-    final t = widget.token;
-    if (t == null) {
-      return;
-    }
-    try {
-      final j = await widget.api.postJson('/rewards/spin', {}, token: t) as Map<String, dynamic>;
-      if (!mounted) {
-        return;
-      }
-      final ok = j['ok'] == true;
-      if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(j['message']?.toString() ?? 'Spin failed')),
-        );
-        return;
-      }
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: Icon(Icons.celebration, color: Theme.of(context).colorScheme.secondary, size: 40),
-          title: const Text('Spin result'),
-          content: Text(
-            '${j['label']}\n+${j['coins']} coins\nBalance: ${j['coin_balance']}',
-            style: const TextStyle(height: 1.35),
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
-      await _loadMe();
-    } on ApiException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_parseMsg(e.body))),
-      );
-    }
-  }
-
-  String _parseMsg(String body) {
-    try {
-      final m = json.decode(body) as Map<String, dynamic>;
-      return m['message']?.toString() ?? body;
-    } catch (_) {
-      return body;
     }
   }
 
@@ -374,65 +288,6 @@ class _AccountPageState extends State<AccountPage> {
               },
             ),
             _gridTile(
-              icon: Icons.account_balance_wallet_rounded,
-              label: 'Earnings',
-              color: const Color(0xFF138808),
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => EarningsPage(api: widget.api, token: t),
-                )).then((_) => _loadMe());
-              },
-            ),
-            _gridTile(
-              icon: Icons.card_giftcard_rounded,
-              label: 'Daily Rewards',
-              color: const Color(0xFFE65100),
-              onTap: () async {
-                if (_payload == null) return;
-                final resultCoins = await Navigator.of(context).push<int>(
-                  MaterialPageRoute(
-                    builder: (ctx) => DailyRewardPage(
-                      api: widget.api,
-                      token: t,
-                      initialRewardsData: _payload!['rewards'] ?? {},
-                      initialCoins: _payload!['user']?['coin_balance'] ?? 0,
-                    ),
-                  ),
-                );
-                if (resultCoins != null) _loadMe();
-              },
-            ),
-            _gridTile(
-              icon: Icons.casino_rounded,
-              label: 'Daily Spin',
-              color: const Color(0xFF6A1B9A),
-              onTap: () async {
-                if (_payload == null) return;
-                final resultCoins = await Navigator.of(context).push<int>(
-                  MaterialPageRoute(
-                    builder: (ctx) => SpinWheelPage(
-                      api: widget.api,
-                      token: t,
-                      initialCoins: _payload!['user']?['coin_balance'] ?? 0,
-                      initialRemainingSpins: _payload!['spin']?['remaining_spins'] ?? 0,
-                      initialBonusSpins: _payload!['spin']?['bonus_spins'] ?? 0,
-                    ),
-                  ),
-                );
-                if (resultCoins != null) _loadMe();
-              },
-            ),
-            _gridTile(
-              icon: Icons.leaderboard_rounded,
-              label: 'Leaderboard',
-              color: const Color(0xFFE91E63),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (context) => LeaderboardPage(api: widget.api, token: t)),
-                );
-              },
-            ),
-            _gridTile(
               icon: Icons.support_agent_rounded,
               label: 'Support',
               color: const Color(0xFF00838F),
@@ -471,14 +326,8 @@ class _AccountPageState extends State<AccountPage> {
 
   Widget _profileCard(BuildContext context, Map<String, dynamic> j) {
     final user = j['user'] as Map<String, dynamic>? ?? {};
-    final rewards = j['rewards'] as Map<String, dynamic>? ?? {};
-    final spin = j['spin'] as Map<String, dynamic>? ?? {};
     final name = user['name'] as String? ?? '';
     final email = user['email'] as String? ?? '';
-    final coins = user['coin_balance'];
-    final ref = user['referral_code'] as String?;
-    final canClaim = rewards['can_claim_daily'] == true;
-    final remaining = spin['remaining_spins'];
 
     final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
 
@@ -503,135 +352,39 @@ class _AccountPageState extends State<AccountPage> {
           ),
           child: Padding(
             padding: const EdgeInsets.all(20),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    // Avatar
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
-                      ),
-                      child: CircleAvatar(
-                        radius: 34,
-                        backgroundColor: Colors.white.withValues(alpha: 0.15),
-                        child: Text(initial, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
-                          const SizedBox(height: 4),
-                          Text(email, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
-                          if (ref != null) ...[
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.share_rounded, size: 13, color: Colors.white.withValues(alpha: 0.8)),
-                                  const SizedBox(width: 6),
-                                  SelectableText(ref, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
+                // Avatar
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
+                  ),
+                  child: CircleAvatar(
+                    radius: 34,
+                    backgroundColor: Colors.white.withValues(alpha: 0.15),
+                    child: Text(initial, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+                  ),
                 ),
-                const SizedBox(height: 20),
-                // Stats Row
-                Row(
-                  children: [
-                    _miniStat(Icons.monetization_on_rounded, '$coins', 'Coins', const Color(0xFFFFD700)),
-                    _miniStat(Icons.bolt_rounded, '${user['xp'] ?? 0}', 'XP', AppColors.brandOrange),
-                    _miniStat(Icons.star_rounded, 'Lv ${user['level'] ?? 1}', 'Level', const Color(0xFF4FC3F7)),
-                    _miniStat(Icons.casino_rounded, '$remaining', 'Spins', const Color(0xFF81C784)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // XP Progress
-                Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Level Progress', style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.6), fontWeight: FontWeight.w600)),
-                        Text('${(user['xp'] ?? 0) % 100}/100 XP', style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.8), fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: LinearProgressIndicator(
-                        value: ((user['xp'] ?? 0) % 100) / 100.0,
-                        backgroundColor: Colors.white.withValues(alpha: 0.15),
-                        color: AppColors.brandOrange,
-                        minHeight: 6,
-                      ),
-                    ),
-                  ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                      const SizedBox(height: 4),
+                      Text(email, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        // Daily reward banner
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: canClaim ? const Color(0xFFFFF8E1) : AppColors.pageBackground,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: canClaim ? AppColors.brandOrange.withValues(alpha: 0.3) : AppColors.borderLight),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                canClaim ? Icons.card_giftcard_rounded : Icons.check_circle_rounded,
-                color: canClaim ? AppColors.brandOrange : AppColors.indiaGreen,
-                size: 22,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  canClaim ? 'Daily reward available! Claim now →' : 'Daily reward claimed ✓',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: canClaim ? AppColors.brandOrange : AppColors.textMuted),
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
-
-  Widget _miniStat(IconData icon, String value, String label, Color color) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
-          Text(label, style: TextStyle(fontSize: 9, color: Colors.white.withValues(alpha: 0.6), fontWeight: FontWeight.w500)),
-        ],
-      ),
-    );
-  }
-
-
 
   Widget _gridTile({
     required IconData icon,

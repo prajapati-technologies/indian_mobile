@@ -188,12 +188,6 @@ class _FeedPageState extends State<FeedPage> {
             color: AppColors.brandNavy,
             onPressed: _showNotificationsToast,
           ),
-          IconButton(
-            tooltip: 'My Account',
-            icon: const Icon(Icons.person_outline),
-            color: AppColors.brandNavy,
-            onPressed: widget.onOpenAccountTab,
-          ),
           const SizedBox(width: 4),
         ],
       ),

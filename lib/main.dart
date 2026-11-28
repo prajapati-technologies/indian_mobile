@@ -7,7 +7,6 @@ import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:indian_mobile/app_shell.dart';
 import 'package:indian_mobile/screens/onboarding_page.dart';
 import 'package:indian_mobile/theme/app_theme.dart';
-import 'package:indian_mobile/providers/local_explorer_provider.dart';
 import 'package:indian_mobile/providers/theme_provider.dart';
 
 void main() async {
@@ -41,7 +40,6 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => LocalExplorerProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: const IndianInfoApp(),

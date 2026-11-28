@@ -4,7 +4,6 @@ import 'config/app_config.dart';
 import 'screens/account_page.dart';
 import 'screens/feed_page.dart';
 import 'screens/tools_page.dart';
-import 'screens/explore_tab.dart';
 import 'screens/jobs/job_hub_page.dart';
 import 'services/api_service.dart';
 import 'services/auth_store.dart';
@@ -14,7 +13,6 @@ import 'services/app_update_service.dart';
 import 'services/rewarded_ad_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/connectivity_banner.dart';
-import 'screens/business_directory_page.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -149,9 +147,13 @@ class _AppShellState extends State<AppShell> {
             onOpenAccountTab: _requireLogin,
           ),
           ToolsPage(api: api, token: _token, onRequireLogin: _requireLogin),
-          const ExploreTab(),
           JobHubPage(api: api),
-          BusinessDirectoryPage(api: api, token: _token, onRequireLogin: _requireLogin),
+          AccountPage(
+            api: api,
+            token: _token,
+            onTokenChanged: _setToken,
+            onApiReload: _reloadApiAfterUrlChange,
+          ),
         ],
       ),
       bottomNavigationBar: _PremiumBottomBar(
@@ -175,9 +177,8 @@ class _PremiumBottomBar extends StatelessWidget {
   static const _items = [
     _NavItem(icon: Icons.home_rounded, outlineIcon: Icons.home_outlined, label: 'Home', gradient: [Color(0xFF0B2C5F), Color(0xFF1A4A8A)]),
     _NavItem(icon: Icons.construction_rounded, outlineIcon: Icons.construction_outlined, label: 'Tools', gradient: [Color(0xFFE65100), Color(0xFFFF9933)]),
-    _NavItem(icon: Icons.explore_rounded, outlineIcon: Icons.explore_outlined, label: 'Explore', gradient: [Color(0xFFE91E63), Color(0xFFFF5252)]),
     _NavItem(icon: Icons.work_rounded, outlineIcon: Icons.work_outline_rounded, label: 'Jobs', gradient: [Color(0xFF6A1B9A), Color(0xFF9C27B0)]),
-    _NavItem(icon: Icons.storefront_rounded, outlineIcon: Icons.storefront_outlined, label: 'Directory', gradient: [Color(0xFF138808), Color(0xFF2E9D1E)]),
+    _NavItem(icon: Icons.person_rounded, outlineIcon: Icons.person_outline_rounded, label: 'Account', gradient: [Color(0xFF00695C), Color(0xFF00897B)]),
   ];
 
   @override

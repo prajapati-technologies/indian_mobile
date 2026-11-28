@@ -6,7 +6,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../services/ad_service.dart';
 import '../services/api_service.dart';
-import '../services/auth_store.dart';
 import '../services/offline_cache_service.dart';
 import '../services/app_review_service.dart';
 import '../services/share_service.dart';
@@ -29,12 +28,6 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
   List<dynamic> _related = [];
   bool _isBookmarked = false;
 
-  // News Read Reward State
-  Timer? _timer;
-  int _secondsElapsed = 0;
-  int _targetSeconds = 0;
-  bool _rewardClaimed = false;
-
   // AdMob State
   BannerAd? _bannerAd;
   bool _isBannerLoaded = false;
@@ -52,7 +45,6 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
         _loading = false;
       });
       _checkBookmark();
-      _startTimer();
     } catch (e) {
       // Try offline cache fallback
       final cached = await OfflineCacheService.getCachedResponseForce('news_${widget.slug}');
@@ -137,66 +129,8 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
     )..load();
   }
 
-  void _startTimer() {
-    _timer?.cancel();
-    if (_data != null && _data!['read_time'] != null) {
-      int readTimeMins = _data!['read_time'] as int;
-      _targetSeconds = (readTimeMins * 60 * 0.75).toInt();
-      
-      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (!mounted) {
-          timer.cancel();
-          return;
-        }
-
-        setState(() {
-          _secondsElapsed++;
-        });
-
-        if (_secondsElapsed >= _targetSeconds && !_rewardClaimed) {
-          _claimReward();
-          timer.cancel();
-        }
-      });
-    }
-  }
-
-  Future<void> _claimReward() async {
-    final token = await AuthStore.readToken();
-    if (token == null) return; // Must be logged in
-
-    try {
-      final res = await widget.api.postJson(
-        '/news/reward',
-        {'news_id': _data!['id']},
-        token: token,
-      );
-      if (mounted && res != null && res['coins_earned'] != null) {
-        setState(() {
-          _rewardClaimed = true;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.monetization_on, color: Colors.amber),
-                const SizedBox(width: 8),
-                Text(res['message'] ?? 'Coin earned for reading!'),
-              ],
-            ),
-            backgroundColor: AppColors.brandNavy,
-          ),
-        );
-      }
-    } catch (e) {
-      // Ignored if already claimed or other error
-      debugPrint('Failed to claim news reward: $e');
-    }
-  }
-
   @override
   void dispose() {
-    _timer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }
@@ -210,31 +144,6 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
     
     // Share with image for viral growth
     await ShareService.shareNewsWithImage(title: title, slug: slug, imageUrl: imageUrl);
-    
-    final token = await AuthStore.readToken();
-    if (token != null) {
-      try {
-        final res = await widget.api.postJson('/gamification/share', {
-          'content_type': 'news',
-          'content_id': widget.slug,
-        }, token: token);
-        
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.star, color: Colors.amber),
-                const SizedBox(width: 8),
-                Text(res['message'] ?? 'Earned XP & Coins for sharing!'),
-              ],
-            ),
-            backgroundColor: AppColors.brandNavy,
-          ));
-        }
-      } catch (_) {
-        // Ignore API errors if sharing tracking fails
-      }
-    }
   }
 
   @override
@@ -253,21 +162,12 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
           IconButton(
             icon: const Icon(Icons.share),
             onPressed: _shareArticle,
-            tooltip: 'Share & Earn',
+            tooltip: 'Share',
           ),
         ],
       ),
       body: Column(
         children: [
-          // Reading Progress Bar
-          if (!_loading && _targetSeconds > 0 && !_rewardClaimed)
-            LinearProgressIndicator(
-              value: (_secondsElapsed / _targetSeconds).clamp(0.0, 1.0),
-              backgroundColor: AppColors.borderLight,
-              color: AppColors.brandOrange,
-              minHeight: 4,
-            ),
-          
           Expanded(
             child: RefreshIndicator(
               onRefresh: _load,
