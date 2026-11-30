@@ -33,18 +33,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
       subtitle: 'Stay updated with breaking news from India and around the world. Fresh content every minute.',
       color: AppColors.brandNavy,
     ),
-    _OnboardingData(
-      icon: Icons.work_rounded,
-      title: 'Jobs & Results',
-      subtitle: 'Never miss a government job, admit card, result or admission notification.',
-      color: Color(0xFF138808),
-    ),
-    _OnboardingData(
-      icon: Icons.handyman_rounded,
-      title: '60+ Free Tools',
-      subtitle: 'EMI calculator, PDF tools, QR generator, image compressor and much more — all free.',
-      color: Color(0xFFFF6A00),
-    ),
   ];
 
   @override

@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'config/app_config.dart';
 import 'screens/account_page.dart';
 import 'screens/feed_page.dart';
-import 'screens/tools_page.dart';
-import 'screens/jobs/job_hub_page.dart';
+
 import 'services/api_service.dart';
 import 'services/auth_store.dart';
 import 'services/api_url_store.dart';
@@ -146,8 +145,6 @@ class _AppShellState extends State<AppShell> {
             webOrigin: AppConfig.webOriginFromApiBase(api.baseUrl),
             onOpenAccountTab: _requireLogin,
           ),
-          ToolsPage(api: api, token: _token, onRequireLogin: _requireLogin),
-          JobHubPage(api: api),
           AccountPage(
             api: api,
             token: _token,
@@ -176,8 +173,6 @@ class _PremiumBottomBar extends StatelessWidget {
 
   static const _items = [
     _NavItem(icon: Icons.home_rounded, outlineIcon: Icons.home_outlined, label: 'Home', gradient: [Color(0xFF0B2C5F), Color(0xFF1A4A8A)]),
-    _NavItem(icon: Icons.construction_rounded, outlineIcon: Icons.construction_outlined, label: 'Tools', gradient: [Color(0xFFE65100), Color(0xFFFF9933)]),
-    _NavItem(icon: Icons.work_rounded, outlineIcon: Icons.work_outline_rounded, label: 'Jobs', gradient: [Color(0xFF6A1B9A), Color(0xFF9C27B0)]),
     _NavItem(icon: Icons.person_rounded, outlineIcon: Icons.person_outline_rounded, label: 'Account', gradient: [Color(0xFF00695C), Color(0xFF00897B)]),
   ];
 

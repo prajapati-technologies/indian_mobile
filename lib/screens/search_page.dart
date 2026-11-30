@@ -6,7 +6,6 @@ import '../services/app_review_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/optimized_image.dart';
 import 'news_detail_page.dart';
-import 'jobs/job_detail_page.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key, required this.api});
@@ -52,26 +51,12 @@ class _SearchPageState extends State<SearchPage> {
   Future<void> _search(String query) async {
     setState(() { _loading = true; _error = null; });
     try {
-      final results = await Future.wait([
-        widget.api.getJson('/news?search=$query&per_page=10'),
-        widget.api.getJson('/job-posts?search=$query&per_page=5'),
-      ]);
-
-      final newsData = results[0] as Map<String, dynamic>;
-      final jobsData = results[1] as Map<String, dynamic>;
-
+      final newsData = await widget.api.getJson('/news?search=$query&per_page=15') as Map<String, dynamic>;
       final combined = <dynamic>[];
-      // Add news results with type marker
       for (final item in (newsData['data'] as List<dynamic>?) ?? []) {
         (item as Map<String, dynamic>)['_type'] = 'news';
         combined.add(item);
       }
-      // Add job results with type marker
-      for (final item in (jobsData['data'] as List<dynamic>?) ?? []) {
-        (item as Map<String, dynamic>)['_type'] = 'job';
-        combined.add(item);
-      }
-
       setState(() { _results = combined; _loading = false; });
     } catch (e) {
       setState(() { _error = e.toString(); _loading = false; });
@@ -90,7 +75,7 @@ class _SearchPageState extends State<SearchPage> {
           onChanged: _onSearchChanged,
           style: TextStyle(fontSize: 15, color: isDark ? Colors.white : AppColors.textPrimary),
           decoration: InputDecoration(
-            hintText: 'Search news, jobs, tools...',
+            hintText: 'Search news...',
             hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 14),
             border: InputBorder.none,
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -152,7 +137,7 @@ class _SearchPageState extends State<SearchPage> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: ['UPSC', 'Railway', 'SSC', 'Bank Jobs', 'Technology', 'Cricket', 'EMI Calculator'].map((tag) {
+            children: ['India', 'Technology', 'Cricket', 'Business', 'Finance', 'Politics'].map((tag) {
               return ActionChip(
                 label: Text(tag, style: const TextStyle(fontSize: 12)),
                 onPressed: () {
@@ -209,11 +194,7 @@ class _SearchPageState extends State<SearchPage> {
       trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textMuted),
       onTap: () {
         HapticService.lightTap();
-        if (type == 'job') {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => JobDetailPage(api: widget.api, slug: slug)));
-        } else {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => NewsDetailPage(api: widget.api, slug: slug)));
-        }
+        Navigator.push(context, MaterialPageRoute(builder: (_) => NewsDetailPage(api: widget.api, slug: slug)));
       },
     );
   }

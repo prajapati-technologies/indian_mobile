@@ -28,11 +28,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late TextEditingController _bioCtrl;
   late TextEditingController _qualCtrl;
   late TextEditingController _skillsCtrl;
-  late TextEditingController _upiCtrl;
-  late TextEditingController _bankNameCtrl;
-  late TextEditingController _bankAccountNameCtrl;
-  late TextEditingController _bankAccountNumberCtrl;
-  late TextEditingController _bankIfscCtrl;
 
   DateTime? _dateOfBirth;
   bool _isLoading = false;
@@ -46,11 +41,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _bioCtrl = TextEditingController(text: u['bio']?.toString() ?? '');
     _qualCtrl = TextEditingController(text: u['qualification']?.toString() ?? '');
     _skillsCtrl = TextEditingController(text: u['skills']?.toString() ?? '');
-    _upiCtrl = TextEditingController(text: u['upi_id']?.toString() ?? '');
-    _bankNameCtrl = TextEditingController(text: u['bank_name']?.toString() ?? '');
-    _bankAccountNameCtrl = TextEditingController(text: u['bank_account_name']?.toString() ?? '');
-    _bankAccountNumberCtrl = TextEditingController(text: u['bank_account_number']?.toString() ?? '');
-    _bankIfscCtrl = TextEditingController(text: u['bank_ifsc']?.toString() ?? '');
 
     if (u['date_of_birth'] != null) {
       try {
@@ -65,11 +55,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _bioCtrl.dispose();
     _qualCtrl.dispose();
     _skillsCtrl.dispose();
-    _upiCtrl.dispose();
-    _bankNameCtrl.dispose();
-    _bankAccountNameCtrl.dispose();
-    _bankAccountNumberCtrl.dispose();
-    _bankIfscCtrl.dispose();
     super.dispose();
   }
 
@@ -120,11 +105,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       'bio': _bioCtrl.text.trim(),
       'qualification': _qualCtrl.text.trim(),
       'skills': _skillsCtrl.text.trim(),
-      'upi_id': _upiCtrl.text.trim(),
-      'bank_name': _bankNameCtrl.text.trim(),
-      'bank_account_name': _bankAccountNameCtrl.text.trim(),
-      'bank_account_number': _bankAccountNumberCtrl.text.trim(),
-      'bank_ifsc': _bankIfscCtrl.text.trim(),
     };
 
     if (_dateOfBirth != null) {
@@ -318,68 +298,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
             TextFormField(
               controller: _skillsCtrl,
               decoration: _inputDeco('Skills (comma separated)', prefixIcon: Icons.star_border_outlined),
-            ),
-
-            _buildSectionHeader('Banking & Payments', Icons.account_balance_outlined),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue.shade100),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline, color: Colors.blue.shade600, size: 24),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'Add these details carefully to receive your withdrawal payments securely.',
-                      style: TextStyle(color: Colors.blue, fontSize: 13, height: 1.4),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _upiCtrl,
-              decoration: _inputDeco('UPI ID', hint: 'e.g. yourname@okaxis', prefixIcon: Icons.qr_code_scanner),
-            ),
-            
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Row(
-                children: [
-                  Expanded(child: Divider(color: Colors.grey.shade300)),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('OR Bank Transfer', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
-                  ),
-                  Expanded(child: Divider(color: Colors.grey.shade300)),
-                ],
-              ),
-            ),
-
-            TextFormField(
-              controller: _bankNameCtrl,
-              decoration: _inputDeco('Bank Name', prefixIcon: Icons.account_balance),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _bankAccountNameCtrl,
-              decoration: _inputDeco('Account Holder Name', prefixIcon: Icons.badge_outlined),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _bankAccountNumberCtrl,
-              keyboardType: TextInputType.number,
-              decoration: _inputDeco('Account Number', prefixIcon: Icons.numbers),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _bankIfscCtrl,
-              decoration: _inputDeco('IFSC Code', prefixIcon: Icons.pin_outlined),
             ),
 
             const SizedBox(height: 48),
